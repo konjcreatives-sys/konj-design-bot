@@ -272,8 +272,8 @@
     if (tg) { tg.expand(); tg.ready(); }
 
     const SUPABASE_API = "https://dmwhshwuhorcooeqarui.supabase.co/functions/v1/super-responder";
-    const urlParams = new URLSearchParams(window.location.search);
-    const userId = tg?.initDataUnsafe?.user?.id || Number(urlParams.get("user_id")) || 83013720;
+    // شناسه کاربر فقط از خود تلگرام گرفته می‌شود؛ بیرون از تلگرام هیچ پنلی باز نمی‌شود
+    const userId = Number(tg?.initDataUnsafe?.user?.id) || null;
     
     let currentData = null;
     let selectedDesignerId = null;
@@ -445,6 +445,14 @@
     async function loadData() {
       document.getElementById("loading").classList.remove("hidden");
       document.getElementById("error-box").classList.add("hidden");
+
+      if (!userId) {
+        document.getElementById("loading").classList.add("hidden");
+        document.getElementById("error-box").classList.remove("hidden");
+        document.getElementById("error-msg").innerText = "این صفحه فقط از داخل ربات تلگرام استودیو کنج باز می‌شود.";
+        document.querySelector("#error-box button")?.classList.add("hidden");
+        return;
+      }
 
       try {
         const res = await fetch(`${SUPABASE_API}?user_id=${userId}&t=${Date.now()}`);
